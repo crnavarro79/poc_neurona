@@ -1,4 +1,6 @@
-package redneuronal;
+package redneuronal.modelo;
+
+import redneuronal.log.Log;
 
 /**
  * Una neurona artificial con dos entradas y una salida.
@@ -96,5 +98,6 @@ public class Neurona {
         }
     }
 }
+
 
 

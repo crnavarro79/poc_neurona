@@ -1,4 +1,4 @@
-package redneuronal;
+package redneuronal.log;
 
 /** Registro centralizado de mensajes para entrenamiento e inferencia. */
 public final class Log {
@@ -17,4 +17,5 @@ public final class Log {
         System.out.print(mensaje);
     }
 }
+
 

@@ -1,4 +1,8 @@
-package redneuronal;
+package redneuronal.app;
+
+import redneuronal.config.ConfiguracionRed;
+import redneuronal.log.Log;
+import redneuronal.modelo.Neurona;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -7,12 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Entrena una neurona con aprendizaje supervisado: entradas y etiquetas conocidas. */
-public class Entrenar {
-    private static final double ESCALA_ESTATURA = 2.0;
-    private static final double ESCALA_PESO = 150.0;
-    private static final double TASA_APRENDIZAJE = 0.5;
-    private static final int EPOCAS = 20_000;
-    private static final int MOSTRAR_AVANCE_CADA = 1_000;
+public class Entrenamiento {
 
     public static void main(String[] args) throws IOException {
         Path archivoDatos = Path.of(args.length > 0 ? args[0] : "datos.csv");
@@ -21,15 +20,15 @@ public class Entrenar {
 
         Log.info("%s", "=== ENTRENAMIENTO DE LA RED ===");
         Log.info("%s", "Arquitectura: 2 entradas -> 1 neurona de salida (sigmoide)");
-        Log.info("%s", "Ejemplos: " + ejemplos.size() + " | Épocas: " + EPOCAS
-                + " | Tasa de aprendizaje: " + TASA_APRENDIZAJE);
-        Log.info("Escalas: estatura / %.1f, peso / %.1f%n", ESCALA_ESTATURA, ESCALA_PESO);
+        Log.info("%s", "Ejemplos: " + ejemplos.size() + " | Épocas: " + ConfiguracionRed.EPOCAS
+                + " | Tasa de aprendizaje: " + ConfiguracionRed.TASA_APRENDIZAJE);
+        Log.info("Escalas: estatura / %.1f, peso / %.1f%n", ConfiguracionRed.ESCALA_ESTATURA, ConfiguracionRed.ESCALA_PESO);
 
         Neurona neuronaSalida = new Neurona(0.0, 0.0, 0.0);
         Log.info("Parámetros iniciales: pesoEstatura=%.6f, pesoCorporal=%.6f, sesgo=%.6f",
                 neuronaSalida.getPesoEstatura(), neuronaSalida.getPesoCorporal(), neuronaSalida.getSesgo());
 
-        for (int epoca = 0; epoca < EPOCAS; epoca++) {
+        for (int epoca = 0; epoca < ConfiguracionRed.EPOCAS; epoca++) {
             boolean mostrarDetalles = epoca == 0; // Detallar cada ejemplo solo en la primera época.
             if (mostrarDetalles) {
                 Log.info("%s", "\n--- Época 1: detalle de cada ejemplo ---");
@@ -43,12 +42,12 @@ public class Entrenar {
                     Log.info("  Ejemplo %d/%d (etiqueta=%s)%n", i + 1, ejemplos.size(),
                             etiqueta == 1.0 ? "sobrepeso" : "no sobrepeso");
                 }
-                neuronaSalida.entrenar(entradas, etiqueta, TASA_APRENDIZAJE, mostrarDetalles);
+                neuronaSalida.entrenar(entradas, etiqueta, ConfiguracionRed.TASA_APRENDIZAJE, mostrarDetalles);
             }
 
             int numeroEpoca = epoca + 1;
-            if (numeroEpoca % MOSTRAR_AVANCE_CADA == 0 || numeroEpoca == EPOCAS) {
-                Log.info("\nAvance: época %d/%d%n", numeroEpoca, EPOCAS);
+            if (numeroEpoca % ConfiguracionRed.MOSTRAR_AVANCE_CADA == 0 || numeroEpoca == ConfiguracionRed.EPOCAS) {
+                Log.info("\nAvance: época %d/%d%n", numeroEpoca, ConfiguracionRed.EPOCAS);
                 Log.info("Parámetros aprendidos: pesoEstatura=%.6f, pesoCorporal=%.6f, sesgo=%.6f",
                         neuronaSalida.getPesoEstatura(), neuronaSalida.getPesoCorporal(), neuronaSalida.getSesgo());
             }
@@ -78,7 +77,7 @@ public class Entrenar {
             }
 
             // Normalizar mantiene entradas en magnitudes comparables y estables para el aprendizaje.
-            ejemplos.add(new double[] { estatura / ESCALA_ESTATURA, peso / ESCALA_PESO, etiqueta });
+            ejemplos.add(new double[] { estatura / ConfiguracionRed.ESCALA_ESTATURA, peso / ConfiguracionRed.ESCALA_PESO, etiqueta });
         }
         if (ejemplos.isEmpty()) {
             throw new IllegalArgumentException("No hay ejemplos de entrenamiento en " + archivo);
@@ -94,6 +93,10 @@ public class Entrenar {
         Files.writeString(archivo, modelo);
     }
 }
+
+
+
+
 
 
 

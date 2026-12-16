@@ -1,4 +1,8 @@
-package redneuronal;
+package redneuronal.app;
+
+import redneuronal.config.ConfiguracionRed;
+import redneuronal.log.Log;
+import redneuronal.modelo.Neurona;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -7,10 +11,7 @@ import java.util.List;
 import java.util.Scanner;
 
 /** Carga el modelo entrenado y muestra paso a paso la inferencia de una persona. */
-public class Predecir {
-    private static final double ESCALA_ESTATURA = 2.0;
-    private static final double ESCALA_PESO = 150.0;
-    private static final double UMBRAL = 0.5;
+public class Clasificador {
 
     public static void main(String[] args) throws IOException {
         Path archivoModelo = Path.of(args.length > 0 ? args[0] : "modelo.txt");
@@ -27,11 +28,11 @@ public class Predecir {
             Log.prompt("Peso en kilogramos (ej. 70): ");
             double peso = teclado.nextDouble();
 
-            double entradaEstatura = estatura / ESCALA_ESTATURA;
-            double entradaPeso = peso / ESCALA_PESO;
+            double entradaEstatura = estatura / ConfiguracionRed.ESCALA_ESTATURA;
+            double entradaPeso = peso / ConfiguracionRed.ESCALA_PESO;
             Log.info("%s", "\n--- Paso 1: normalizar las entradas ---");
-            Log.info("Estatura: %.4f / %.1f = %.6f%n", estatura, ESCALA_ESTATURA, entradaEstatura);
-            Log.info("Peso:     %.4f / %.1f = %.6f%n", peso, ESCALA_PESO, entradaPeso);
+            Log.info("Estatura: %.4f / %.1f = %.6f%n", estatura, ConfiguracionRed.ESCALA_ESTATURA, entradaEstatura);
+            Log.info("Peso:     %.4f / %.1f = %.6f%n", peso, ConfiguracionRed.ESCALA_PESO, entradaPeso);
 
             Log.info("%s", "\n--- Paso 2: multiplicar cada entrada por su peso ---");
             double contribucionEstatura = entradaEstatura * neurona.getPesoEstatura();
@@ -49,9 +50,9 @@ public class Predecir {
             Log.info("Sigmoide(z) = %.6f (%.1f%% estimado)%n", salida, salida * 100.0);
 
             Log.info("%s", "\n--- Paso 4: aplicar umbral de clasificación ---");
-            Log.info("Umbral = %.2f; salida %s al umbral.%n", UMBRAL,
-                    salida >= UMBRAL ? "mayor o igual" : "menor");
-            Log.info("%s", salida >= UMBRAL
+            Log.info("Umbral = %.2f; salida %s al umbral.%n", ConfiguracionRed.UMBRAL_CLASIFICACION,
+                    salida >= ConfiguracionRed.UMBRAL_CLASIFICACION ? "mayor o igual" : "menor");
+            Log.info("%s", salida >= ConfiguracionRed.UMBRAL_CLASIFICACION
                     ? "Predicción: sobrepeso (clase 1)"
                     : "Predicción: no sobrepeso (clase 0)");
         }
@@ -69,6 +70,10 @@ public class Predecir {
         return new Neurona(pesoEstatura, pesoCorporal, sesgo);
     }
 }
+
+
+
+
 
 
 
