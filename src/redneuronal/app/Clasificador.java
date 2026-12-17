@@ -2,6 +2,7 @@ package redneuronal.app;
 
 import redneuronal.config.ConfiguracionRed;
 import redneuronal.log.Log;
+import redneuronal.modelo.EntradaNeuronal;
 import redneuronal.modelo.Neurona;
 
 import java.io.IOException;
@@ -12,14 +13,13 @@ import java.util.Scanner;
 
 /** Carga el modelo entrenado y muestra paso a paso la inferencia de una persona. */
 public class Clasificador {
-
     public static void main(String[] args) throws IOException {
         Path archivoModelo = Path.of(args.length > 0 ? args[0] : "modelo.txt");
         Neurona neurona = cargarModelo(archivoModelo);
 
-        Log.info("%s", "=== PREDICCIÓN CON LA RED NEURONAL ===");
-        Log.info("%s", "Modelo cargado desde: " + archivoModelo.toAbsolutePath());
-        Log.info("Pesos: estatura=%.6f, peso=%.6f | Sesgo=%.6f%n",
+        Log.info("=== PREDICCIÓN CON LA RED NEURONAL ===");
+        Log.info("Modelo cargado desde: %s", archivoModelo.toAbsolutePath());
+        Log.info("Pesos: estatura=%.6f, peso=%.6f | Sesgo=%.6f",
                 neurona.getPesoEstatura(), neurona.getPesoCorporal(), neurona.getSesgo());
 
         try (Scanner teclado = new Scanner(System.in)) {
@@ -28,29 +28,27 @@ public class Clasificador {
             Log.prompt("Peso en kilogramos (ej. 70): ");
             double peso = teclado.nextDouble();
 
-            double entradaEstatura = estatura / ConfiguracionRed.ESCALA_ESTATURA;
-            double entradaPeso = peso / ConfiguracionRed.ESCALA_PESO;
-            Log.info("%s", "\n--- Paso 1: normalizar las entradas ---");
-            Log.info("Estatura: %.4f / %.1f = %.6f%n", estatura, ConfiguracionRed.ESCALA_ESTATURA, entradaEstatura);
-            Log.info("Peso:     %.4f / %.1f = %.6f%n", peso, ConfiguracionRed.ESCALA_PESO, entradaPeso);
+            double estaturaNormalizada = estatura / ConfiguracionRed.ESCALA_ESTATURA;
+            double pesoNormalizado = peso / ConfiguracionRed.ESCALA_PESO;
+            EntradaNeuronal entrada = new EntradaNeuronal(estaturaNormalizada, pesoNormalizado);
+            Log.info("--- Paso 1: normalizar las entradas ---");
+            Log.info("Estatura: %.4f / %.1f = %.6f", estatura, ConfiguracionRed.ESCALA_ESTATURA, estaturaNormalizada);
+            Log.info("Peso: %.4f / %.1f = %.6f", peso, ConfiguracionRed.ESCALA_PESO, pesoNormalizado);
 
-            Log.info("%s", "\n--- Paso 2: multiplicar cada entrada por su peso ---");
-            double contribucionEstatura = entradaEstatura * neurona.getPesoEstatura();
-            double contribucionPeso = entradaPeso * neurona.getPesoCorporal();
-            Log.info("Estatura: %.6f * %.6f = %.6f%n",
-                    entradaEstatura, neurona.getPesoEstatura(), contribucionEstatura);
-            Log.info("Peso:     %.6f * %.6f = %.6f%n",
-                    entradaPeso, neurona.getPesoCorporal(), contribucionPeso);
-            Log.info("Suma ponderada z = %.6f + %.6f + sesgo %.6f = %.6f%n",
-                    contribucionEstatura, contribucionPeso, neurona.getSesgo(),
-                    contribucionEstatura + contribucionPeso + neurona.getSesgo());
+            Log.info("--- Paso 2: contribuciones ponderadas ---");
+            double contribucionEstatura = estaturaNormalizada * neurona.getPesoEstatura();
+            double contribucionPeso = pesoNormalizado * neurona.getPesoCorporal();
+            double suma = contribucionEstatura + contribucionPeso + neurona.getSesgo();
+            Log.info("Estatura: %.6f * %.6f = %.6f", estaturaNormalizada, neurona.getPesoEstatura(), contribucionEstatura);
+            Log.info("Peso: %.6f * %.6f = %.6f", pesoNormalizado, neurona.getPesoCorporal(), contribucionPeso);
+            Log.info("z = %.6f + %.6f + sesgo %.6f = %.6f", contribucionEstatura, contribucionPeso, neurona.getSesgo(), suma);
 
-            Log.info("%s", "\n--- Paso 3: función de activación sigmoide ---");
-            double salida = neurona.calcularSalida(new double[] { entradaEstatura, entradaPeso });
-            Log.info("Sigmoide(z) = %.6f (%.1f%% estimado)%n", salida, salida * 100.0);
+            Log.info("--- Paso 3: función de activación sigmoide ---");
+            double salida = neurona.calcularSalida(entrada);
+            Log.info("Sigmoide(z) = %.6f (%.1f%% estimado)", salida, salida * 100.0);
 
-            Log.info("%s", "\n--- Paso 4: aplicar umbral de clasificación ---");
-            Log.info("Umbral = %.2f; salida %s al umbral.%n", ConfiguracionRed.UMBRAL_CLASIFICACION,
+            Log.info("--- Paso 4: aplicar umbral de clasificación ---");
+            Log.info("Umbral = %.2f; salida %s al umbral.", ConfiguracionRed.UMBRAL_CLASIFICACION,
                     salida >= ConfiguracionRed.UMBRAL_CLASIFICACION ? "mayor o igual" : "menor");
             Log.info("%s", salida >= ConfiguracionRed.UMBRAL_CLASIFICACION
                     ? "Predicción: sobrepeso (clase 1)"
@@ -58,7 +56,7 @@ public class Clasificador {
         }
     }
 
-    /** Lee los dos pesos y el sesgo almacenados por Entrenar.java. */
+    /** Lee los dos pesos y el sesgo guardados por el entrenamiento. */
     private static Neurona cargarModelo(Path archivo) throws IOException {
         List<String> lineas = Files.readAllLines(archivo);
         if (lineas.size() < 3) {
@@ -70,9 +68,6 @@ public class Clasificador {
         return new Neurona(pesoEstatura, pesoCorporal, sesgo);
     }
 }
-
-
-
 
 
 

@@ -1,21 +1,11 @@
 package redneuronal.modelo;
 
+import redneuronal.activacion.FuncionActivacion;
 import redneuronal.log.Log;
 
-/**
- * Una neurona artificial con dos entradas y una salida.
- *
- * Modelo matemático:
- *   z = pesoEstatura * estatura + pesoCorporal * peso + sesgo
- *   salida = sigmoide(z)
- *
- * Entradas: características del caso (estatura y peso ya escalados).
- * Pesos: cuánto influye cada entrada. Sesgo: desplaza el umbral de activación.
- * Activación: sigmoide, que convierte z en un valor entre 0 y 1.
- * Esta red tiene una sola neurona de salida y ninguna capa oculta.
- */
+/** Neurona artificial con dos características de entrada, pesos, sesgo y salida sigmoide. */
 public class Neurona {
-    private double[] pesos;
+    private final double[] pesos;
     private double sesgo;
 
     public Neurona(double pesoEstatura, double pesoCorporal, double sesgo) {
@@ -23,81 +13,50 @@ public class Neurona {
         this.sesgo = sesgo;
     }
 
-    /** Función de activación sigmoide: sigma(z) = 1 / (1 + e^-z). */
-    public static double funcionActivacion(double sumaPonderada) {
-        return 1.0 / (1.0 + Math.exp(-sumaPonderada));
-    }
-
-    /** Derivada de la sigmoide, necesaria para calcular el gradiente. */
-    private static double derivadaSigmoide(double salida) {
-        return salida * (1.0 - salida);
-    }
-
     /** Propagación hacia delante: suma ponderada más sesgo, seguida de la activación. */
-    public double calcularSalida(double[] entradas) {
-        validarEntradas(entradas);
-        double sumaPonderada = sesgo;
-        for (int i = 0; i < entradas.length; i++) {
-            sumaPonderada += entradas[i] * pesos[i];
-        }
-        return funcionActivacion(sumaPonderada);
+    public double calcularSalida(EntradaNeuronal entrada) {
+        double sumaPonderada = pesos[0] * entrada.getEstaturaNormalizada()
+                + pesos[1] * entrada.getPesoNormalizado() + sesgo;
+        return FuncionActivacion.sigmoide(sumaPonderada);
     }
 
-    /**
-     * Realiza un paso de aprendizaje supervisado. Cuando mostrarDetalle es true,
-     * imprime el cálculo y los cambios de pesos/sesgo de este ejemplo.
-     */
-    public void entrenar(double[] entradas, double salidaEsperada,
+    /** Ajusta pesos y sesgo con un ejemplo supervisado y descenso de gradiente. */
+    public void entrenar(EntradaNeuronal entrada, double salidaEsperada,
                          double tasaAprendizaje, boolean mostrarDetalle) {
-        validarEntradas(entradas);
         if (salidaEsperada < 0.0 || salidaEsperada > 1.0) {
             throw new IllegalArgumentException("La salida esperada debe estar entre 0 y 1.");
         }
 
-        // Forward pass: se calcula la salida actual antes de modificar parámetros.
-        double sumaPonderada = sesgo;
-        for (int i = 0; i < entradas.length; i++) {
-            sumaPonderada += entradas[i] * pesos[i];
-        }
-        double salida = funcionActivacion(sumaPonderada);
+        double contribucionEstatura = pesos[0] * entrada.getEstaturaNormalizada();
+        double contribucionPeso = pesos[1] * entrada.getPesoNormalizado();
+        double sumaPonderada = contribucionEstatura + contribucionPeso + sesgo;
+        double salida = FuncionActivacion.sigmoide(sumaPonderada);
         double error = salidaEsperada - salida;
-        double delta = error * derivadaSigmoide(salida);
+        double delta = error * FuncionActivacion.derivadaSigmoide(salida);
 
         if (mostrarDetalle) {
-            Log.info("    Entradas: estatura=%.4f, peso=%.4f%n", entradas[0], entradas[1]);
-            Log.info("    Suma ponderada z = (%.6f * %.4f) + (%.6f * %.4f) + sesgo %.6f = %.6f%n",
-                    pesos[0], entradas[0], pesos[1], entradas[1], sesgo, sumaPonderada);
-            Log.info("    Activación sigmoide(z) = %.6f%n", salida);
-            Log.info("    Objetivo=%.1f, error=objetivo-salida=%.6f, delta=error*sigmoide'(salida)=%.6f%n",
-                    salidaEsperada, error, delta);
+            Log.info("    Entradas normalizadas: estatura=%.4f, peso=%.4f",
+                    entrada.getEstaturaNormalizada(), entrada.getPesoNormalizado());
+            Log.info("    z = (%.6f * %.4f) + (%.6f * %.4f) + sesgo %.6f = %.6f",
+                    pesos[0], entrada.getEstaturaNormalizada(), pesos[1], entrada.getPesoNormalizado(), sesgo, sumaPonderada);
+            Log.info("    Activación sigmoide(z) = %.6f", salida);
+            Log.info("    Objetivo=%.1f, error=%.6f, delta=%.6f", salidaEsperada, error, delta);
         }
 
-        // Descenso de gradiente: el gradiente determina dirección y magnitud del ajuste.
-        for (int i = 0; i < pesos.length; i++) {
-            double cambioPeso = tasaAprendizaje * delta * entradas[i];
-            if (mostrarDetalle) {
-                Log.info("    Peso[%d]: %.6f + cambio %.6f = %.6f%n",
-                        i, pesos[i], cambioPeso, pesos[i] + cambioPeso);
-            }
-            pesos[i] += cambioPeso;
-        }
+        double cambioPesoEstatura = tasaAprendizaje * delta * entrada.getEstaturaNormalizada();
+        double cambioPesoCorporal = tasaAprendizaje * delta * entrada.getPesoNormalizado();
         double cambioSesgo = tasaAprendizaje * delta;
         if (mostrarDetalle) {
-            Log.info("    Sesgo: %.6f + cambio %.6f = %.6f%n", sesgo, cambioSesgo, sesgo + cambioSesgo);
+            Log.info("    Peso estatura: %.6f + %.6f = %.6f", pesos[0], cambioPesoEstatura, pesos[0] + cambioPesoEstatura);
+            Log.info("    Peso corporal: %.6f + %.6f = %.6f", pesos[1], cambioPesoCorporal, pesos[1] + cambioPesoCorporal);
+            Log.info("    Sesgo: %.6f + %.6f = %.6f", sesgo, cambioSesgo, sesgo + cambioSesgo);
         }
+        pesos[0] += cambioPesoEstatura;
+        pesos[1] += cambioPesoCorporal;
         sesgo += cambioSesgo;
     }
 
     public double getPesoEstatura() { return pesos[0]; }
     public double getPesoCorporal() { return pesos[1]; }
     public double getSesgo() { return sesgo; }
-
-    private void validarEntradas(double[] entradas) {
-        if (entradas == null || entradas.length != pesos.length) {
-            throw new IllegalArgumentException("La neurona requiere exactamente dos entradas.");
-        }
-    }
 }
-
-
-
