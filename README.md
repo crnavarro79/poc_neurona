@@ -1,4 +1,4 @@
-# Red neuronal para clasificación de sobrepeso
+# Una pequeña red neuronal para clasificación de sobrepeso
 
 Este proyecto es un ejemplo de una red neuronal pequeña escrita en Java. Usa estatura y peso como entradas para estimar si un ejemplo pertenece a la clase **sobrepeso** (`1`) o **no sobrepeso** (`0`). 
 
