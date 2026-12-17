@@ -45,7 +45,7 @@ estatura,peso,sobrepeso
 - `peso`: kilogramos.
 - `sobrepeso`: etiqueta objetivo; `0` significa no sobrepeso y `1` significa sobrepeso.
 
-La primera fila es el encabezado. Usa punto para los decimales. Los ejemplos incluidos son ilustrativos; la calidad de la predicción depende de la cantidad y representatividad de los datos.
+La primera fila es el encabezado. Usa punto para los decimales. El archivo contiene 116 filas: 16 ejemplos iniciales y 100 ejemplos sintéticos añadidos, equilibrados entre las dos etiquetas. Las etiquetas de estos ejemplos se calcularon con IMC = peso / estatura² y el criterio para adultos de IMC >= 25 para la clase 1; un IMC inferior a 25 corresponde a la clase 0. La OMS indica que el criterio para menores depende de edad y sexo, por lo que estos datos no deben usarse para clasificar niños o adolescentes. Son ejemplos artificiales para practicar el programa, no mediciones reales ni datos para diagnóstico. Consulta la definición de la [OMS sobre sobrepeso y obesidad](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight).
 
 ## Requisitos
 
@@ -108,3 +108,4 @@ En `src/redneuronal/config/ConfiguracionRed.java` están documentados los valore
 - **Épocas**: pasadas completas por el conjunto de entrenamiento.
 - **Frecuencia de avance**: cada cuántas épocas se imprime un resumen.
 - **Umbral de clasificación**: transforma la salida sigmoide continua en clase `0` o `1`.
+
