@@ -1,6 +1,6 @@
 # Red neuronal para clasificación de sobrepeso
 
-Este proyecto es un ejemplo educativo de una red neuronal pequeña escrita en Java. Usa estatura y peso como entradas para estimar si un ejemplo pertenece a la clase **sobrepeso** (`1`) o **no sobrepeso** (`0`). No es una herramienta de diagnóstico médico.
+Este proyecto es un ejemplo de una red neuronal pequeña escrita en Java. Usa estatura y peso como entradas para estimar si un ejemplo pertenece a la clase **sobrepeso** (`1`) o **no sobrepeso** (`0`). 
 
 La red tiene dos características de entrada y una neurona de salida. La neurona calcula una suma ponderada de las entradas más un sesgo y aplica la función sigmoide para producir una salida entre 0 y 1. Durante el entrenamiento, ajusta los pesos y el sesgo a partir de ejemplos etiquetados.
 
