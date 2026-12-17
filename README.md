@@ -1,30 +1,37 @@
 # Red neuronal para clasificación de sobrepeso
 
-Ejemplo educativo en Java: una neurona con dos entradas (estatura y peso), pesos, sesgo y activación sigmoide aprende a clasificar ejemplos etiquetados. No es una herramienta de diagnóstico médico.
+Ejemplo educativo en Java que entrena una neurona con dos entradas: estatura y peso. La neurona combina estas entradas mediante pesos y un sesgo, y aplica una función sigmoide para producir una salida entre 0 y 1. El clasificador convierte esa salida en la clase `0` (no sobrepeso) o `1` (sobrepeso).
+
+Este proyecto sirve para aprender los componentes básicos de una neurona artificial. No es una herramienta de diagnóstico médico.
 
 ## Estructura
 
 ```text
-src/redneuronal/
-├── activacion/FuncionActivacion.java
-├── app/Clasificador.java
-├── app/Entrenamiento.java
-├── config/ConfiguracionNeuronal.java
-├── config/ConfiguracionRed.java
-├── datos/EjemploEntrenamiento.java
-├── log/Log.java
-└── modelo/
-    ├── EntradaNeuronal.java
-    └── Neurona.java
+poc_neurona/
+├── datos.csv
+├── modelo.txt                       # Se genera al entrenar
+├── README.md
+└── src/redneuronal/
+    ├── activacion/FuncionActivacion.java
+    ├── app/Clasificador.java
+    ├── app/Entrenamiento.java
+    ├── config/ConfiguracionNeuronal.java
+    ├── config/ConfiguracionRed.java
+    ├── datos/EjemploEntrenamiento.java
+    ├── log/Log.java
+    └── modelo/
+        ├── EntradaNeuronal.java
+        └── Neurona.java
 ```
 
-- **`redneuronal.activacion`**: sigmoide y derivada.
-- **`redneuronal.app`**: aplicaciones para entrenar y clasificar.
-- **`redneuronal.config.ConfiguracionRed`**: ajustes de esta aplicación, como escalas de estatura/peso, umbral de decisión y frecuencia de mensajes.
-- **`redneuronal.config.ConfiguracionNeuronal`**: hiperparámetros del aprendizaje neuronal: tasa de aprendizaje y épocas.
-- **`redneuronal.datos`**: `EjemploEntrenamiento` representa las entradas junto con su etiqueta conocida.
-- **`redneuronal.log`**: registro de mensajes por consola.
-- **`redneuronal.modelo`**: `EntradaNeuronal` nombra las características y `Neurona` contiene los pesos, el sesgo y las operaciones de la neurona.
+### Función de cada paquete
+
+- **`redneuronal.activacion`**: `FuncionActivacion` contiene la sigmoide y su derivada.
+- **`redneuronal.app`**: `Entrenamiento` lee los ejemplos y aprende el modelo; `Clasificador` carga el modelo y evalúa una entrada nueva.
+- **`redneuronal.config`**: `ConfiguracionRed` contiene escalas, umbral y frecuencia de los mensajes. `ConfiguracionNeuronal` contiene los hiperparámetros del aprendizaje: tasa de aprendizaje y épocas.
+- **`redneuronal.datos`**: `EjemploEntrenamiento` representa una entrada junto con su etiqueta esperada.
+- **`redneuronal.log`**: `Log` centraliza los mensajes de consola.
+- **`redneuronal.modelo`**: `EntradaNeuronal` nombra las dos características de entrada; `Neurona` contiene los pesos, el sesgo, la propagación y el ajuste de parámetros.
 
 ## Datos de entrenamiento
 
@@ -36,22 +43,24 @@ estatura,peso,sobrepeso
 1.70,82,1
 ```
 
-Estatura en metros, peso en kilogramos y etiqueta (`0` = no sobrepeso, `1` = sobrepeso). El archivo contiene 116 filas: 16 iniciales y 100 sintéticas, equilibradas en clases. Las etiquetas se asignaron mediante IMC = peso / estatura², con IMC ≥ 25 para adultos como clase 1. La [OMS](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight) señala que en menores el criterio depende de edad. Los datos son artificiales para practicar, no mediciones reales ni diagnóstico.
+La estatura se expresa en metros, el peso en kilogramos y la etiqueta usa `0` para no sobrepeso y `1` para sobrepeso. Los decimales deben escribirse con punto.
+
+El archivo contiene 116 filas de datos: 16 ejemplos iniciales y 100 sintéticos añadidos, con 58 ejemplos por clase. Las etiquetas se calcularon usando IMC = peso / estatura² y el criterio para adultos de IMC ≥ 25 como sobrepeso. La [OMS explica que para menores el criterio depende de la edad](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight). Los datos son artificiales para practicar, no mediciones reales ni datos para diagnóstico.
 
 ## Requisitos
 
-JDK 11 o posterior. Ejecuta los comandos desde la carpeta raíz del proyecto, donde están `datos.csv` y `README.md`.
+Se necesita JDK 11 o posterior. Ejecuta los comandos desde la raíz del proyecto, donde están `datos.csv` y este README.
 
 ## Compilar
 
-PowerShell en Windows:
+En Windows PowerShell:
 
 ```powershell
 $fuentes = Get-ChildItem -Recurse -Path src -Filter *.java | ForEach-Object { $_.FullName }
 javac -d out $fuentes
 ```
 
-Bash en Linux o macOS:
+En Linux o macOS:
 
 ```bash
 javac -d out $(find src -name '*.java')
@@ -63,18 +72,30 @@ javac -d out $(find src -name '*.java')
 java -cp out redneuronal.app.Entrenamiento
 ```
 
-Lee `datos.csv`, muestra detalles de la primera época y resúmenes de avance, y guarda el modelo en `modelo.txt`. También acepta rutas como argumentos: `java -cp out redneuronal.app.Entrenamiento datos.csv modelo.txt`.
+El programa lee `datos.csv`, muestra el detalle de cada ejemplo durante la primera época y luego informa el avance periódicamente. Al terminar, guarda los dos pesos y el sesgo en `modelo.txt`.
+
+Se pueden indicar otros archivos de entrada y salida:
+
+```text
+java -cp out redneuronal.app.Entrenamiento ruta/datos.csv ruta/modelo.txt
+```
 
 ## Clasificar
 
-Después del entrenamiento:
+Después de entrenar, ejecuta:
 
 ```text
 java -cp out redneuronal.app.Clasificador
 ```
 
-Solicita estatura y peso y muestra paso a paso el cálculo. Se puede indicar otro archivo de modelo: `java -cp out redneuronal.app.Clasificador modelo.txt`.
+El programa solicita estatura y peso, y muestra la normalización, las contribuciones de los pesos, la suma con el sesgo, la salida sigmoide y la clase asignada.
+
+Para usar otro archivo de modelo:
+
+```text
+java -cp out redneuronal.app.Clasificador ruta/modelo.txt
+```
 
 ## Configuración
 
-Edita `src/redneuronal/config/ConfiguracionRed.java` para cambiar normalización, umbral o frecuencia de los registros. Edita `ConfiguracionNeuronal.java` para cambiar tasa de aprendizaje o número de épocas.
+En `src/redneuronal/config/ConfiguracionRed.java` puedes modificar las escalas de las entradas, el umbral de clasificación y cada cuánto se muestran mensajes de avance. En `src/redneuronal/config/ConfiguracionNeuronal.java` puedes cambiar la tasa de aprendizaje y el número de épocas.
